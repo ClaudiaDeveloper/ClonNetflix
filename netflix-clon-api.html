@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Clon Netflix con API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #141414;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      padding: 20px;
+      font-size: 2rem;
+      font-weight: bold;
+      text-align: center;
+      background-color: #e50914;
+    }
+    .search-container {
+      text-align: center;
+      margin: 20px;
+    }
+    .search-container input {
+      padding: 10px;
+      font-size: 1rem;
+      width: 300px;
+      border-radius: 8px;
+      border: none;
+    }
+    .search-container button {
+      padding: 10px 15px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      background-color: #e50914;
+      color: #fff;
+      cursor: pointer;
+    }
+    .movies-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 20px;
+      gap: 20px;
+    }
+    .movie-card {
+      width: 200px;
+      background-color: #222;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .movie-card:hover {
+      transform: scale(1.05);
+    }
+    .movie-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+    .movie-card .info {
+      padding: 10px;
+    }
+    .movie-card .info h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .movie-card .info p {
+      font-size: 0.9rem;
+      color: #ccc;
+    }
+    .toggle-mode {
+      margin: 20px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #333;
+      color: #fff;
+    }
+    body.dark {
+      background-color: #fff;
+      color: #000;
+    }
+    body.dark header {
+      background-color: #ff4d4d;
+      color: #000;
+    }
+    body.dark .movie-card {
+      background-color: #eee;
+      color: #000;
+    }
+    body.dark .movie-card .info p {
+      color: #333;
+    }
+    body.dark .toggle-mode {
+      background: #ff4d4d;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <header>🎬 Clon Netflix con API</header>
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Buscar película...">
+    <button id="searchBtn">Buscar</button>
+  </div>
+  <button class="toggle-mode" id="toggleMode">🌙 Modo Oscuro</button>
+  <div class="movies-container" id="moviesContainer"></div>
+
+  <script>
+    const apiKey = '32d8244871064ca49c2d35cdb1a00dc5'; // Reemplaza con tu API Key de TMDb
+    const moviesContainer = document.getElementById('moviesContainer');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchInput = document.getElementById('searchInput');
+
+    async function getMovies(query = '') {
+      try {
+        const url = query
+          ? `https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${query}`
+          : `https://api.themoviedb.org/3/movie/popular?api_key=${apiKey}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        showMovies(data.results);
+      } catch (error) {
+        console.error('Error al obtener películas:', error);
+        moviesContainer.innerHTML = '<p>Error al cargar las películas.</p>';
+      }
+    }
+
+    function showMovies(movies) {
+      moviesContainer.innerHTML = '';
+      movies.forEach(movie => {
+        const card = document.createElement('div');
+        card.classList.add('movie-card');
+        const imagePath = movie.poster_path 
+          ? `https://image.tmdb.org/t/p/w200${movie.poster_path}` 
+          : 'https://via.placeholder.com/200x300?text=No+Image';
+        card.innerHTML = `
+          <img src="${imagePath}" alt="${movie.title}">
+          <div class="info">
+            <h3>${movie.title}</h3>
+            <p>${movie.overview ? movie.overview.substring(0, 100) + '...' : 'Sin descripción'}</p>
+          </div>
+        `;
+        moviesContainer.appendChild(card);
+      });
+    }
+
+    searchBtn.addEventListener('click', () => {
+      const query = searchInput.value.trim();
+      getMovies(query);
+    });
+
+    // Cargar películas populares al inicio
+    getMovies();
+
+    // Modo oscuro/claro
+    document.getElementById("toggleMode").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const btn = document.getElementById("toggleMode");
+      btn.textContent = document.body.classList.contains("dark") 
+        ? "☀️ Modo Claro" 
+        : "🌙 Modo Oscuro";
+    });
+  </script>
+</body>
+</html>
